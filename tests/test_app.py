@@ -25,7 +25,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     app_module.runtime_secrets["openai_key"] = ""
     app_module.runtime_secrets["ollama"] = {
         "base_url": "http://127.0.0.1:11434",
-        "model": "qwen3:4b",
+        "model": "qwen3.5:4b",
         "search_api_key": "",
         "searxng_url": "",
         "connected": False,
@@ -271,7 +271,7 @@ def test_system_capabilities_has_actionable_recommendation(client: TestClient) -
     assert response.status_code == 200
     data = response.json()
     assert data["memory_gb"] >= 0
-    assert data["recommendation"]["model"].startswith("qwen3:")
+    assert data["recommendation"]["model"].startswith("qwen3.5:")
     assert data["recommendation"]["download_size"]
 
 
@@ -481,3 +481,78 @@ def test_profile_extraction_requires_consent_and_does_not_save(client, monkeypat
         return {"suggestions": []}
     monkeypatch.setattr(app_module, "extract_profile", changing_source)
     assert client.post("/api/profile/extract", json={"consent": True}).status_code == 409
+
+
+@pytest.mark.parametrize("port", [465, 587])
+def test_smtp_verification_transport(monkeypatch, port):
+    from unittest.mock import MagicMock
+    plain, secure = MagicMock(), MagicMock()
+    monkeypatch.setattr(app_module.smtplib, "SMTP", plain)
+    monkeypatch.setattr(app_module.smtplib, "SMTP_SSL", secure)
+    app_module.verify_smtp_credentials(dict(host="smtp.gmail.com", port=port,
+                                           username="test@example.org", password="test"))
+    selected, unused = (secure, plain) if port == 465 else (plain, secure)
+    unused.assert_not_called()
+    server = selected.return_value.__enter__.return_value
+    assert server.starttls.call_count == (port == 587)
+    server.login.assert_called_once_with("test@example.org", "test")
+    server.send_message.assert_not_called()
+
+
+def test_cv_first_preview_and_save(client, monkeypatch):
+    cv = {"file": ("sample.txt", b"Example Person, student designer, example@company.org, github.com/example")}
+    async def no_provider(*args):
+        pytest.fail("Local preview must not send CV text")
+    monkeypatch.setattr(app_module, "extract_profile", no_provider)
+    result = client.post("/api/cv/preview", files=cv).json()
+    assert {row["field"] for row in result["suggestions"]} == {"portfolio", "email"}
+    assert not list(app_module.UPLOAD_DIR.iterdir())
+    assert client.get("/api/state").json()["profile"] is None
+    saved = client.post("/api/cv", files=cv, data={"profile": json.dumps(profile_payload())})
+    assert saved.json()["profile"]["cv_ready"]
+    before = client.get("/api/state").json()["profile"]
+    assert client.post("/api/cv/preview", files=cv).is_success
+    assert client.post("/api/cv", files=cv, data={"profile":"{}"}).status_code == 422
+    assert client.get("/api/state").json()["profile"] == before
+
+
+def test_bulk_email_check(client, monkeypatch):
+    client.post("/api/jobs/demo")
+    assert client.post("/api/jobs/check-emails").json()["results"] == []
+    url = "https://example.org/careers"
+    with app_module.db() as database:
+        database.execute("UPDATE jobs SET demo=0,url=?,contact_email=?,public_contacts=? WHERE id=(SELECT id FROM jobs LIMIT 1)",
+                         (url, "jobs@example.org", json.dumps([dict(email="hr@example.org",url=url)])))
+    calls = []
+    async def mock_source(page):
+        calls.append(page)
+        return {"published": app_module.published_emails("xjobs@example.org HR@example.org"), "reachable":True}
+    monkeypatch.setattr(app_module, "inspect_source", mock_source)
+    data = client.post("/api/jobs/check-emails").json()
+    assert calls == [url]
+    assert {item["email"]:item["status"] for item in data["results"]} == {
+        "jobs@example.org":"missing", "hr@example.org":"published"}
+
+
+def test_cv_only_no_identity_or_preferences(client, monkeypatch):
+    cv = {"file": ("design.txt", b"Design coursework and prototyping experience with Figma and Sketch.")}
+    result = client.post("/api/cv/start", files=cv).json()
+    assert result["facts"] == {}
+    assert client.post("/api/cv/start", files=cv).status_code == 409
+    assert client.get("/api/state").json()["profile"]["data"] == {}
+    calls = []
+    async def track(**kwargs):
+        calls.append(kwargs)
+        return [], 0
+    monkeypatch.setattr(app_module, "research_opportunity_track", track)
+    request = {"cv_only": True, "cv_version": result["version"]}
+    assert client.post("/api/jobs/discover", json=request).status_code == 200
+    assert len(calls) == 3
+    assert all(not c["profile"] and c["location"] == "Remote" and "Figma" in c["cv_text"] for c in calls)
+    client.put("/api/profile", json=profile_payload())
+    assert client.post("/api/jobs/discover", json=request).status_code == 409
+    saved = client.post("/api/cv/start").json()
+    assert saved["facts"] == {}
+    assert client.get("/api/state").json()["profile"]["data"]["full_name"] == "Dana Haddad"
+    assert client.post("/api/jobs/discover", json={**request, "cv_version":saved["version"]}).is_success
+    assert calls[-1]["profile"] == {}

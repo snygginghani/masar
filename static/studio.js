@@ -171,7 +171,6 @@ async function saveCVEditor(event) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  $$(".brand-mark").forEach(element => { element.innerHTML = '<img src="/static/assets/masar-symbol.png" alt="" width="40" height="40">'; });
   const sidebar = $(".nav-list");
   sidebar.insertBefore($('.nav-item[data-route="profile"]',sidebar), $('.nav-item[data-route="review"]',sidebar));
   $$(".brand small").forEach(el => el.textContent = "Career workspace");

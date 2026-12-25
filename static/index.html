@@ -5,10 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Masar is an approval-first opportunity engine for internships and early-career roles in any field, anywhere.">
   <title>Masar — Career workspace</title>
-  <link rel="icon" type="image/png" href="/static/assets/masar-symbol.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/static/assets/masar.svg">
   <link rel="stylesheet" href="/static/styles.css">
   <link rel="stylesheet" href="/static/workspace.css">
 </head>
@@ -18,27 +15,25 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Main navigation">
       <a class="brand" href="#" data-route="discover" aria-label="Masar home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 36 36" fill="none"><path d="M7 25.5 15.5 17l5 5L29 13.5"/><path d="M20.5 13.5H29V22"/></svg>
-        </span>
-        <span><strong>masar</strong><small>opportunity desk</small></span>
+        <span class="brand-mark" aria-hidden="true"><img src="/static/assets/masar.svg" alt=""></span>
+        <span><strong>Masar</strong><small>opportunity desk</small></span>
       </a>
 
       <nav class="nav-list">
-        <span class="nav-caption">YOUR WORKSPACE</span>
-        <button class="nav-item" data-route="review" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M8 13h8M8 17h5"/></svg><span>CV studio</span><span class="nav-new">NEW</span></button>
+        <span class="nav-caption">Workspace</span>
+        <button class="nav-item" data-route="review" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M8 13h8M8 17h5"/></svg><span>CV studio</span></button>
         <button class="nav-item is-active" data-route="discover" type="button">
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
           <span>Discover</span>
         </button>
         <button class="nav-item" data-route="applications" type="button">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-          <span>Application desk</span>
+          <span>Applications</span>
           <span class="nav-count" id="draft-count" hidden>0</span>
         </button>
         <button class="nav-item" data-route="profile" type="button">
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
-          <span>My profile</span>
+          <span>CV details</span>
         </button>
       </nav>
 
@@ -58,7 +53,7 @@
     <main id="main-content" tabindex="-1">
       <header class="workspace-header"><span>Career workspace <span class="header-divider">/</span> <strong id="page-location">Opportunities</strong></span><div><span id="workspace-connection" class="workspace-status">Local workspace</span><span id="user-avatar" class="user-avatar" aria-hidden="true">M</span></div></header>
       <header class="mobile-header">
-        <a class="brand" href="#" data-route="discover"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M7 25.5 15.5 17l5 5L29 13.5"/><path d="M20.5 13.5H29V22"/></svg></span><strong>masar</strong></a>
+        <a class="brand" href="#" data-route="discover"><span class="brand-mark" aria-hidden="true"><img src="/static/assets/masar.svg" alt=""></span><strong>Masar</strong></a>
         <button class="icon-button" id="mobile-settings" type="button" aria-label="Open settings">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 1 1-7-7"/></svg>
         </button>
@@ -71,12 +66,12 @@
         <button data-route="applications" type="button"><span class="journey-number">4</span><span><strong>Apply with care</strong><small id="journey-applications">Review, approve, send</small></span></button>
       </nav>
       <section class="view" id="view-review" data-view="review">
-        <div class="studio-heading"><div><p class="eyebrow">DOCUMENT WORKSPACE</p><h1>A stronger CV.<br><span>Still your story.</span></h1><p class="page-intro">Understand what works, improve what matters, and leave with a CV you’re confident sending.</p></div><div class="studio-heading-note"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M8 13h8M8 17h5"/></svg><span>Single-column PDF<br><strong>Clear. Readable. Yours.</strong></span></div></div>
+        <div class="studio-heading"><div><h1>CV studio</h1><p class="page-intro">Check your writing, edit sections and export a single-column PDF.</p></div></div>
         <div class="studio-toolbar"><div class="studio-file"><span class="file-icon">PDF</span><div><strong id="studio-filename">Add a CV to get started</strong><small id="studio-file-detail">PDF, DOCX or text · up to 10 MB</small></div></div><div class="studio-actions"><button type="button" class="button button-light" data-route="profile">Change CV</button><button type="button" class="button button-dark" id="review-cv-button">Review my CV</button></div></div>
         <p id="studio-feedback" class="inline-feedback" role="status" hidden></p>
         <div class="studio-tabs" role="tablist" aria-label="CV studio view"><button id="review-tab" role="tab" aria-selected="true" aria-controls="review-panel" data-studio-tab="review" type="button">Review & recommendations</button><button id="editor-tab" role="tab" aria-selected="false" aria-controls="editor-panel" data-studio-tab="editor" type="button" tabindex="-1">Edit & export</button></div>
         <div id="review-panel" role="tabpanel" aria-labelledby="review-tab">
-          <div id="review-empty" class="studio-empty"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M8 13h8M8 17h5"/></svg><h2>See your CV through a recruiter’s eyes.</h2><p>Get a transparent writing score, practical recommendations, and a clean PDF workspace. The first review runs on your computer.</p><div class="review-benefits"><span>01 · Clear score breakdown</span><span>02 · Actionable improvements</span><span>03 · Editable PDF</span></div></div>
+          <div id="review-empty" class="studio-empty"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M8 13h8M8 17h5"/></svg><h2>Start with a writing review</h2><p>Upload a CV in CV details to see a score and suggestions. The first review runs locally.</p><div class="review-benefits"><span>01 · Clear score breakdown</span><span>02 · Actionable improvements</span><span>03 · Editable PDF</span></div></div>
           <div id="review-results" hidden></div>
         </div>
         <div id="editor-panel" role="tabpanel" aria-labelledby="editor-tab" hidden>
@@ -90,15 +85,19 @@
         <div class="page-head">
           <div>
             <p class="eyebrow">OPPORTUNITIES</p>
-            <h1>Find your next step.</h1>
-            <p class="page-intro">Explore relevant roles and companies. Build a shortlist worth your time.</p>
+            <h1>Discover opportunities</h1>
+            <p class="page-intro">Search for open roles and teams that match your interests.</p>
           </div>
-          <div class="amman-stamp" aria-hidden="true">
-            <svg viewBox="0 0 190 110" fill="none"><path d="M4 78c20-3 25-17 42-16 14 1 16 11 30 10 20-2 23-37 46-36 19 1 21 26 36 28 8 1 17-4 28-14"/><path d="M4 89c29-7 45 4 66-2 15-5 23-18 40-17 18 1 21 12 40 12 15 0 21-8 36-10"/><path d="M19 60V46h14v13M26 46V32h7v14M88 69V52h18v16M92 52V41h10v11M147 62V43h15v18"/></svg>
-            <span>ANY FIELD<br>ANYWHERE</span>
-          </div>
+
         </div>
 
+        <section class="cv-match card">
+          <div><h2 id="match-file">Match from CV</h2><p id="match-note" role="status"></p></div>
+          <div class="quick-links"><button id="new-match" class="text-button" type="button">New CV</button>
+            <button id="match-now" class="button button-dark" type="button">Match from CV</button></div>
+        </section>
+        <details class="match-options">
+          <summary>Adjust search filters</summary>
         <div class="search-panel">
           <div class="search-panel-top">
             <label class="search-field" for="job-keywords">
@@ -107,7 +106,7 @@
               <input id="job-keywords" placeholder="Target roles or keywords" autocomplete="off">
             </label>
             <button class="button button-dark" id="discover-button" type="button">
-              <span>Run opportunity scan</span>
+              <span>Search roles</span>
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></svg>
             </button>
           </div>
@@ -117,23 +116,29 @@
             <label class="target-field"><span>Country</span><input id="job-country" placeholder="e.g. Spain" autocomplete="country-name"></label>
           </div>
           <div class="search-options">
+            <label class="outreach-option" for="plan-search">
+              <input id="plan-search" type="checkbox">
+              <span class="option-control" aria-hidden="true"></span>
+              <span><strong>Plan searches with AI</strong><small>Choose employer searches when outreach is on. Uses one extra model request.</small></span>
+            </label>
             <label class="outreach-option" for="include-outreach">
               <input id="include-outreach" type="checkbox" checked>
               <span class="option-control" aria-hidden="true"></span>
-              <span><strong>Include proactive organization outreach</strong><small>Find relevant teams without a posted internship. Published contacts only.</small></span>
+              <span><strong>Include companies without openings</strong><small>Find relevant teams without a posted internship. Published contacts only.</small></span>
             </label>
             <label class="outreach-option" for="include-contacts">
               <input id="include-contacts" type="checkbox" checked>
               <span class="option-control" aria-hidden="true"></span>
-              <span><strong>Find public HR & recruiting contacts</strong><small>Current professional sources only. No guessed emails or private contact data.</small></span>
+              <span><strong>Find recruiting contacts</strong><small>Current professional sources only. No guessed emails or private contact data.</small></span>
             </label>
           </div>
           <div class="search-meta">
             <span id="search-readiness"><i class="status-pip"></i> Add your key to run a live search</span>
-            <span>Three research lanes · source and contact checks</span>
+            <span><button class="text-button" data-route="settings" type="button">Search settings</button></span>
           </div>
         </div>
 
+        </details>
         <section class="metrics" aria-label="Opportunity search summary" aria-live="polite">
           <article><span>Found</span><strong id="metric-found">0</strong><small>verified leads</small></article>
           <article><span>Open roles</span><strong id="metric-openings">0</strong><small>posted opportunities</small></article>
@@ -144,15 +149,15 @@
 
         <div class="section-bar">
           <div>
-            <h2>Opportunity radar <span id="jobs-total">0</span></h2>
+            <h2>Results <span id="jobs-total">0</span></h2>
             <p id="jobs-subtitle">Complete your profile, then start a live search.</p>
           </div>
-          <div class="radar-controls">
+          <div class="radar-controls"><div class="quick-links"><button class="button button-light" type="button" id="check-emails">Check all emails</button>
             <button class="button button-light button-compact" id="find-contacts-button" type="button" title="Search public LinkedIn profiles, hiring posts, and official company pages">
               <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 18c.5-3 2.4-5 5.5-5 1.4 0 2.6.4 3.5 1.1"/><circle cx="17" cy="16" r="3"/><path d="m19.3 18.3 2.2 2.2"/></svg>
               <span>Search HR on LinkedIn</span>
             </button>
-            <div class="filter-row" role="group" aria-label="Filter jobs">
+            </div><div class="filter-row" role="group" aria-label="Filter jobs">
               <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
               <button class="filter-chip" type="button" data-filter="openings" aria-pressed="false">Open roles</button>
               <button class="filter-chip" type="button" data-filter="outreach" aria-pressed="false">Company outreach</button>
@@ -163,52 +168,57 @@
           </div>
         </div>
 
+        <section class="card email-report" id="email-report" hidden aria-live="polite"></section>
         <div class="jobs-list" id="jobs-list" aria-live="polite"></div>
       </section>
 
       <section class="view" id="view-applications" data-view="applications">
         <div class="simple-head">
           <p class="eyebrow"><span class="eyebrow-line"></span> Review before anything leaves</p>
-          <h1>Your applications.</h1>
-          <p>Read, edit, and approve each draft. Posted roles use their application route; proactive opportunities become honest internship inquiries that never claim a vacancy exists.</p>
+          <h1>Applications</h1>
+          <p>Review drafts for posted roles and outreach emails to companies without openings.</p>
         </div>
         <div class="approval-banner">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
           <div><strong>You stay in control.</strong><span>Nothing is sent automatically. Every message needs your selection, review, approval, and final send confirmation.</span></div>
         </div>
+        <button id="check-drafts" type="button" class="button button-light">Check all emails</button>
         <div class="application-list" id="application-list"></div>
       </section>
 
       <section class="view" id="view-profile" data-view="profile">
         <div class="simple-head">
           <p class="eyebrow"><span class="eyebrow-line"></span> The signal behind your matches</p>
-          <h1>Your <em>profile.</em></h1>
-          <p>Keep this honest and specific. Masar uses it with your CV to score roles and prepare applications.</p>
+          <h1>CV details</h1>
+          <p>Optional edits for matching and drafts. You can search directly from your CV.</p>
         </div>
-        <section class="card profile-extraction" aria-labelledby="extraction-heading">
-          <div class="section-bar"><div><p class="eyebrow">LESS TYPING, MORE CONTROL</p><h2 id="extraction-heading">Fill details from your CV</h2><p>Extract facts from your uploaded CV, inspect the source, and choose what to use. Nothing is saved automatically.</p></div></div>
-          <div class="extraction-controls">
-            <label class="field"><span>Extraction model · OpenRouter</span><select id="extraction-model"><option value="inception/mercury-2.5">Mercury 2.5 · recommended balance</option><option value="nex-agi/nex-n2.5-mini">Nex-N2.5-Mini · lower price</option></select></label>
-            <button class="button button-light" id="extraction-prices" type="button">Check current prices</button>
+        <section class="card quick-fill">
+          <div class="quick-links"><h2>CV autofill</h2><button class="text-button" id="restart-upload" type="button">Choose a new CV</button></div>
+          <p class="upload-notice"></p>
+          <div class="quick-links">
+            <button type="button" class="button button-dark" id="details-match">Match from CV</button><button class="button button-light" type="button" id="extract-profile">Autofill from saved CV</button>
+            <details><summary>Model &amp; prices</summary>
+              <select aria-label="Extraction model" id="extraction-model"><option value="upstage/solar-mini-4-5">Solar Mini 4.5</option><option value="thinkingmachines/inkling-2-mini">Inkling 2 Mini</option></select>
+              <button class="text-button" id="extraction-prices" type="button">Check current prices</button>
+              <p id="extraction-price-note">Maximum $0.10 input and $0.40 output per million tokens.</p>
+            </details>
           </div>
-          <p id="extraction-price-note">Dedicated low-cost model; does not change your discovery model. Live prices are checked before each request. Maximum rates: $0.10 input / $0.40 output per million tokens.</p>
-          <label class="consent"><input type="checkbox" id="extraction-consent"><span>Send my uploaded CV text to OpenRouter and its model provider for this extraction, including when my discovery provider is Ollama.</span></label>
-          <div class="form-actions"><span>Unknown facts and unstated preferences are left for you.</span><button class="button button-dark" id="extract-profile" type="button">Extract candidate details</button></div>
-          <p id="extraction-status" role="status" aria-live="polite"></p>
-          <div id="extraction-preview" hidden>
-            <h3 tabindex="-1" id="extraction-preview-heading">Review suggested details</h3>
-            <p>Existing values are unchecked by default. Only checked fields will be copied into the form; then choose Save profile.</p>
-            <div id="extraction-suggestions"></div>
-            <button class="button button-dark" type="button" id="apply-extraction">Use selected details</button>
-            <button class="button button-light" type="button" id="dismiss-extraction">Dismiss</button>
-          </div>
+          <p id="extraction-status" role="status"></p>
         </section>
         <div class="profile-layout">
           <form class="card form-card" id="profile-form">
-            <div class="card-head"><div><span class="card-index">01</span><h2>Candidate details</h2></div><span class="required-note">* Required</span></div>
+            <div class="card-head"><div><span class="card-index">01</span><h2>Review your details</h2></div><span class="required-note">Optional</span></div>
             <div class="form-grid">
-              <label class="field"><span>Full name *</span><input name="full_name" required autocomplete="name"></label>
-              <label class="field"><span>Email *</span><input name="email" type="email" required autocomplete="email"></label>
+              <label class="field"><span>Full name</span><input name="full_name" autocomplete="name"></label>
+              <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email"></label>
+              <label class="field field-wide"><span>Target roles</span><input name="preferred_roles" placeholder="ML intern, data analyst, AI research assistant"><small>Separate items with commas.</small></label>
+              <label class="field field-wide"><span>Search locations</span><input name="search_locations" placeholder="Madrid, Dubai, Remote"><small>The first location becomes your default; you can change it on every scan.</small></label>
+              <label class="field field-wide"><span>Disciplines / fields</span><input name="disciplines" placeholder="Computer science, architecture, marketing"><small>Used to discover specialist organizations as well as posted roles.</small></label>
+              <label class="field field-wide"><span>Core skills</span><input name="skills" placeholder="Python, SQL, pandas, scikit-learn"><small>Only include skills you can discuss in an interview.</small></label>
+              <label class="consent field-wide"><input type="checkbox" name="ai_consent"><span><strong>Use my CV for matching and drafts.</strong> Relevant CV text goes only to the provider you choose. With Ollama, model processing stays local.</span></label>
+            </div>
+            <details class="more-fields"><summary>Education, contact details &amp; preferences</summary>
+              <div class="form-grid">
               <label class="field"><span>Phone</span><input name="phone" autocomplete="tel"></label>
               <label class="field"><span>City / region</span><input name="city" autocomplete="address-level2"></label>
               <label class="field"><span>Country</span><input name="country" autocomplete="country-name"></label>
@@ -218,31 +228,22 @@
               <label class="field"><span>Availability</span><input name="availability" placeholder="e.g. Immediately"></label>
               <label class="field"><span>LinkedIn</span><input name="linkedin" type="url" placeholder="https://linkedin.com/in/..."></label>
               <label class="field"><span>Portfolio / GitHub</span><input name="portfolio" type="url" placeholder="https://github.com/..."></label>
-              <label class="field field-wide"><span>Target roles</span><input name="preferred_roles" placeholder="ML intern, data analyst, AI research assistant"><small>Separate items with commas.</small></label>
-              <label class="field field-wide"><span>Disciplines / fields</span><input name="disciplines" placeholder="Computer science, architecture, marketing"><small>Used to discover specialist organizations as well as posted roles.</small></label>
-              <label class="field field-wide"><span>Search locations</span><input name="search_locations" placeholder="Madrid, Dubai, Remote"><small>The first location becomes your default; you can change it on every scan.</small></label>
-              <label class="field field-wide"><span>Core skills</span><input name="skills" placeholder="Python, SQL, pandas, scikit-learn"><small>Only include skills you can discuss in an interview.</small></label>
               <label class="field"><span>Internship type</span><select name="internship_type"><option>Any</option><option>Paid only</option><option>Part-time</option><option>Full-time</option></select></label>
               <label class="field"><span>Weekly availability</span><input name="weekly_hours" placeholder="e.g. 30 hours"></label>
               <label class="field"><span>Work authorization</span><input name="work_authorization" placeholder="e.g. Authorized in Spain"></label>
               <label class="field"><span>Compensation</span><select name="salary_preference"><option>Open to discuss</option><option>Paid roles only</option><option>Unpaid is acceptable</option></select></label>
               <fieldset class="field field-wide checkbox-fieldset"><legend>Workplace preference</legend><label><input type="checkbox" name="workplace" value="On-site" checked><span>On-site</span></label><label><input type="checkbox" name="workplace" value="Hybrid" checked><span>Hybrid</span></label><label><input type="checkbox" name="workplace" value="Remote"><span>Remote</span></label></fieldset>
               <label class="field field-wide"><span>Anything the application should know?</span><textarea name="notes" rows="3" placeholder="Languages, schedule constraints, industries you prefer..."></textarea></label>
-              <label class="consent field-wide"><input type="checkbox" name="ai_consent" checked><span><strong>Use my CV for matching and drafts.</strong> Relevant CV text goes only to the provider you choose. With Ollama, model processing stays local.</span></label>
-            </div>
-            <div class="form-actions"><span id="profile-save-status"></span><button class="button button-dark" type="submit">Save profile <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></svg></button></div>
+              </div>
+            </details>
+            <div class="form-actions quick-save"><span id="profile-save-status" role="status"></span><button class="button button-light" type="submit">Save changes</button><button class="button button-dark" type="submit" id="save-search">Save &amp; find roles</button></div>
           </form>
 
           <aside class="profile-aside">
             <div class="card upload-card">
               <span class="card-index">02</span><h2>Your CV</h2>
-              <p>PDF, DOCX, TXT, or MD. Max 10 MB. It stays on this computer.</p>
-              <label class="dropzone" id="cv-dropzone">
-                <input type="file" id="cv-input" accept=".pdf,.docx,.txt,.md">
-                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 14v5h14v-5"/></svg>
-                <strong id="cv-label">Choose your CV</strong>
-                <span>or drop it here</span>
-              </label>
+              <p>Replace this document to start a new search.</p>
+              <button class="button button-light" type="button" id="cv-input"><span id="cv-label">Choose your CV</span></button>
               <div class="file-state" id="cv-state" hidden></div>
             </div>
             <div class="aside-note">
@@ -269,7 +270,7 @@
             </div>
             <label class="field"><span>Provider</span><select name="provider" id="ai-provider"><option value="openrouter">OpenRouter</option><option value="openai">OpenAI</option><option value="ollama">Ollama · local</option></select></label>
             <label class="field" id="ai-key-field"><span id="ai-key-label">OpenRouter API key</span><div class="password-wrap"><input name="api_key" type="password" autocomplete="off" placeholder="sk-or-v1-..."><button type="button" class="reveal-button" aria-label="Show API key">Show</button></div><small id="ai-key-help">Kept only until this server stops.</small></label>
-            <label class="field"><span>Model</span><input name="model" id="ai-model" list="ollama-model-list" value="openai/gpt-5-mini"><small id="ai-model-help">Use an OpenRouter model with web-search tool support.</small></label>
+            <label class="field"><span>Model</span><input name="model" id="ai-model" list="ollama-model-list" value="deepseek/deepseek-v4.1-flash-1214"><small id="ai-model-help">Use an OpenRouter model with web-search tool support.</small></label>
             <datalist id="ollama-model-list"></datalist>
             <div class="ollama-fields" id="ollama-fields" hidden>
               <label class="field"><span>Ollama server</span><input name="base_url" value="http://127.0.0.1:11434"><small>Masar talks to Ollama's local API. No model data is sent to a hosted AI provider.</small></label>
@@ -313,8 +314,8 @@
       <nav class="mobile-nav" aria-label="Mobile navigation">
         <button data-route="review" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M8 13h8M8 17h5"/></svg><span>CV studio</span></button>
         <button class="is-active" data-route="discover" type="button"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Discover</span></button>
-        <button data-route="applications" type="button"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Desk</span></button>
-        <button data-route="profile" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span>Profile</span></button>
+        <button data-route="applications" type="button"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Applications</span></button>
+        <button data-route="profile" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span>Details</span></button>
       </nav>
     </main>
   </div>
@@ -339,60 +340,23 @@
 
   <div class="onboarding" id="onboarding" hidden>
     <div class="onboarding-art" aria-hidden="true">
-      <div class="onboarding-brand"><span class="brand-mark"><svg viewBox="0 0 36 36" fill="none"><path d="M7 25.5 15.5 17l5 5L29 13.5"/><path d="M20.5 13.5H29V22"/></svg></span><strong>masar</strong></div>
-      <div class="art-copy"><span>OPEN / 01</span><h2>Your next move<br>starts <em>here.</em></h2><p>Focused internship discovery for every field, from wherever you are.</p></div>
-      <svg class="hill-line" viewBox="0 0 600 260" fill="none"><path d="M0 179c70-9 89-74 155-70 56 4 69 48 122 39 72-12 78-108 164-106 64 2 82 78 159 77"/><path d="M0 218c87-14 147 15 219-13 53-20 82-62 146-59 72 3 95 47 164 39 28-3 48-14 71-26"/><path d="M55 119V77h48v31M77 77V45h19v32M330 104V57h61v54M343 57V27h35v30M474 102V47h51v69"/></svg>
+      <div class="onboarding-brand"><span class="brand-mark"><img src="/static/assets/masar.svg" alt=""></span><strong>Masar</strong></div>
+      <div class="art-copy"><h2>Your career<br>workspace<span>.</span></h2><p>Find early-career roles, refine your CV and review every application before it goes out.</p></div>
+      <img class="city" alt="" src="/static/assets/route.svg">
     </div>
     <div class="onboarding-form-wrap">
-      <div class="onboarding-progress"><span id="onboarding-step-label">Step 1 of 3</span><div><i class="is-active"></i><i></i><i></i></div></div>
-      <form id="onboarding-form">
-        <section class="onboarding-step is-active" data-step="1">
-          <p class="eyebrow"><span class="eyebrow-line"></span> Let’s make this yours</p>
-          <h1>Start with the <em>basics.</em></h1>
-          <p class="step-intro">This takes about three minutes. You can change everything later.</p>
-          <div class="form-grid">
-            <label class="field field-wide"><span>Full name *</span><input name="full_name" required autocomplete="name" autofocus></label>
-            <label class="field field-wide"><span>Email *</span><input name="email" type="email" required autocomplete="email"></label>
-            <label class="field"><span>Phone</span><input name="phone" autocomplete="tel"></label>
-            <label class="field"><span>University</span><input name="university"></label>
-            <label class="field"><span>City / region</span><input name="city" autocomplete="address-level2"></label>
-            <label class="field"><span>Country</span><input name="country" autocomplete="country-name"></label>
-            <label class="field field-wide"><span>Degree / major</span><input name="degree" placeholder="e.g. BSc Computer Science"></label>
-            <label class="field"><span>Graduation</span><input name="graduation" placeholder="e.g. June 2027"></label>
-            <label class="field"><span>Availability</span><input name="availability" placeholder="e.g. Immediately"></label>
-          </div>
-        </section>
-        <section class="onboarding-step" data-step="2">
-          <p class="eyebrow"><span class="eyebrow-line"></span> Define your direction</p>
-          <h1>What should we <em>look for?</em></h1>
-          <p class="step-intro">Specific targets produce a much cleaner shortlist.</p>
-          <div class="form-grid">
-            <label class="field field-wide"><span>Target roles</span><input name="preferred_roles" placeholder="Design intern, lab assistant, finance trainee"><small>Separate items with commas.</small></label>
-            <label class="field field-wide"><span>Your fields / disciplines</span><input name="disciplines" placeholder="Architecture, biology, finance"><small>Masar uses this to find specialist organizations.</small></label>
-            <label class="field field-wide"><span>Search locations</span><input name="search_locations" placeholder="Your city, another region, Remote"><small>The first entry becomes your default search area.</small></label>
-            <label class="field field-wide"><span>Your strongest skills</span><input name="skills" placeholder="Python, SQL, pandas, scikit-learn"><small>Only include skills you can defend in an interview.</small></label>
-            <label class="field"><span>Internship type</span><select name="internship_type"><option>Any</option><option>Paid only</option><option>Part-time</option><option>Full-time</option></select></label>
-            <label class="field"><span>Weekly hours</span><input name="weekly_hours" placeholder="e.g. 30 hours"></label>
-            <fieldset class="field field-wide checkbox-fieldset"><legend>Where can you work?</legend><label><input type="checkbox" name="workplace" value="On-site" checked><span>On-site</span></label><label><input type="checkbox" name="workplace" value="Hybrid" checked><span>Hybrid</span></label><label><input type="checkbox" name="workplace" value="Remote"><span>Remote</span></label></fieldset>
-          </div>
-        </section>
-        <section class="onboarding-step" data-step="3">
-          <p class="eyebrow"><span class="eyebrow-line"></span> Give Masar context</p>
-          <h1>Add your <em>CV.</em></h1>
-          <p class="step-intro">We extract text locally, then use it only for matching and approved drafts.</p>
-          <label class="dropzone onboarding-dropzone">
-            <input type="file" name="cv" accept=".pdf,.docx,.txt,.md">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 14v5h14v-5"/></svg>
-            <strong id="onboarding-cv-label">Choose your CV</strong><span>PDF, DOCX, TXT, or MD · max 10 MB</span>
-          </label>
-          <label class="consent onboarding-consent"><input type="checkbox" name="ai_consent" checked><span><strong>I agree to CV-assisted matching.</strong> Relevant CV text goes only to the AI provider I choose; Ollama processing stays local.</span></label>
-          <div class="what-next"><span>Then what?</span><ol><li>Choose an AI provider</li><li>Find live opportunities</li><li>Select what you want</li><li>Review every application</li></ol></div>
-        </section>
-        <div class="onboarding-actions">
-          <button class="text-button" id="onboarding-back" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5M10 7l-5 5 5 5"/></svg> Back</button>
-          <button class="button button-coral" id="onboarding-next" type="button">Continue <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></svg></button>
-        </div>
-      </form>
+      <section class="quick-start">
+        <h1 tabindex="-1">Start with your CV</h1>
+        <p>Drop in your CV. Masar reads it, finds matching roles and checks recruiting contacts. No form to complete.</p>
+        <p class="upload-notice"></p>
+        <label class="dropzone" id="start-drop">
+          <input type="file" id="start-file" accept=".pdf,.docx,.txt,.md">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 14v5h14v-5"/></svg>
+          <strong>Choose a CV or drop it here</strong><span>PDF, DOCX, TXT or MD · up to 10 MB</span>
+        </label>
+        <label class="inline-check"><input id="local-only" type="checkbox">Keep this upload local and skip live search</label>
+        <div class="quick-links"><button class="text-button" id="manual" type="button">AI settings</button><button class="text-button" id="explore" type="button">Explore first</button></div>
+      </section>
     </div>
   </div>
 

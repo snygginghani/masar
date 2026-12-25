@@ -10,7 +10,7 @@ let appState = {
 let activeRoute = "discover";
 let activeFilter = "all";
 let pendingSendIds = [];
-let onboardingStep = 1;
+
 let capabilities = null;
 const dirtyForms = new Set();
 let searchInProgress = false;
@@ -84,10 +84,13 @@ function setButtonBusy(button, busy, label = "Working") {
 
 async function refreshState() {
   appState = await api("/api/state");
-  if (!capabilities) {
-    try { capabilities = await api("/api/system/capabilities"); } catch { /* Hardware hints are optional. */ }
-  }
   renderAll();
+  if (!capabilities) {
+    api("/api/system/capabilities").then(result => {
+      capabilities = result;
+      if ($("#ai-provider").value === "ollama") renderHardwareCard();
+    }).catch(() => {});
+  }
 }
 
 function navigate(route) {
@@ -103,13 +106,13 @@ function navigate(route) {
   });
   $("#selection-bar").hidden = route !== "discover" || selectedJobs().length === 0;
   window.scrollTo({ top: 0, behavior: "instant" });
-  if (route === "profile") fillProfileForm();
+  if (route === "profile") { fillProfileForm(); renderQuickProfile(); }
   if (route === "applications") renderApplications();
   if (typeof renderStudio === "function") renderStudio();
   const heading = $(`#view-${route} h1`);
   if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   const pageLocation = $("#page-location");
-  if (pageLocation) pageLocation.textContent = {profile:"Your profile",review:"CV studio",discover:"Opportunities",applications:"Applications",settings:"Settings"}[route];
+  if (pageLocation) pageLocation.textContent = {profile:"CV details",review:"CV studio",discover:"Opportunities",applications:"Applications",settings:"Settings"}[route];
 }
 
 function selectedJobs() {
@@ -122,6 +125,7 @@ function renderAll() {
   renderApplications();
   renderConnections();
   fillProfileForm();
+  renderQuickProfile();
   fillSearchContext();
   if (typeof renderStudio === "function") renderStudio();
   const drafts = appState.applications.filter((item) => item.status !== "sent").length;
@@ -142,7 +146,7 @@ function renderMetrics() {
   $("#jobs-total").textContent = appState.jobs.length;
   $("#jobs-subtitle").textContent = appState.jobs.length
     ? `${openings.length} posted role${openings.length === 1 ? "" : "s"} · ${outreach.length} proactive compan${outreach.length === 1 ? "y" : "ies"}${appState.jobs.some((job) => job.demo) ? " · plus labelled demo data" : ""}.`
-    : "Complete your profile, then run your first opportunity scan.";
+    : appState.profile?.cv_ready ? "Search to build your shortlist." : "Start by uploading a CV.";
   const selected = selectedJobs().length;
   $("#selection-count").textContent = selected;
   $("#selection-bar").hidden = activeRoute !== "discover" || selected === 0;
@@ -400,9 +404,9 @@ function applyAIProvider(provider, preferSaved = false) {
   const form = $("#ai-form");
   if (!form) return;
   const configs = {
-    openrouter: { icon: "OR", key: "OpenRouter API key", placeholder: "sk-or-v1-...", model: "openai/gpt-5-mini", help: "Use an OpenRouter model with web-search tool support." },
-    openai: { icon: "OA", key: "OpenAI API key", placeholder: "sk-...", model: "gpt-5.4", help: "Masar uses the Responses API and OpenAI's web-search tool." },
-    ollama: { icon: "OL", key: "", placeholder: "", model: capabilities?.recommendation?.model || "qwen3:8b", help: "Choose an installed model, or pull the recommended model shown below." },
+    openrouter: { icon: "OR", key: "OpenRouter API key", placeholder: "sk-or-v1-...", model: "deepseek/deepseek-v4.1-flash-1214", help: "Use an OpenRouter model with web-search tool support." },
+    openai: { icon: "OA", key: "OpenAI API key", placeholder: "sk-...", model: "gpt-6.1-terra", help: "Masar uses the Responses API and OpenAI's web-search tool." },
+    ollama: { icon: "OL", key: "", placeholder: "", model: capabilities?.recommendation?.model || "qwen3.5:9b", help: "Choose an installed model, or pull the recommended model shown below." },
   };
   const config = configs[provider] || configs.openrouter;
   const saved = appState.integrations.providers?.[provider] || {};
@@ -445,7 +449,7 @@ function applySMTPPreset(preset) {
   host.readOnly = preset === "gmail" || preset === "outlook";
   if (preset === "gmail") {
     host.value = "smtp.gmail.com";
-    port.value = 587;
+    port.value = 465;
     usernameLabel.textContent = "Gmail address";
     if (!username.value.includes("@")) username.value = profileEmail;
     if (!fromEmail.value) fromEmail.value = username.value || profileEmail;
@@ -540,59 +544,11 @@ function fillProfileForm() {
 
 async function saveProfile(form) {
   const payload = formProfile(form);
-  if (!payload.full_name || !payload.email) throw new Error("Full name and email are required.");
+
   return api("/api/profile", { method: "PUT", body: JSON.stringify(payload) });
 }
 
-async function uploadCV(file) {
-  if (!file) throw new Error("Choose your CV first.");
-  const data = new FormData();
-  data.append("file", file);
-  return api("/api/cv", { method: "POST", body: data });
-}
-
-function setOnboardingStep(step) {
-  onboardingStep = step;
-  $$(".onboarding-step").forEach((section) => section.classList.toggle("is-active", Number(section.dataset.step) === step));
-  $$(".onboarding-progress i").forEach((bar, index) => bar.classList.toggle("is-active", index < step));
-  $("#onboarding-step-label").textContent = `Step ${step} of 3`;
-  $("#onboarding-back").hidden = step === 1;
-  $("#onboarding-next").innerHTML = step === 3 ? `Build my profile ${icons.arrow}` : `Continue ${icons.arrow}`;
-  const focusTarget = $(`.onboarding-step[data-step="${step}"] input:not([type="checkbox"]), .onboarding-step[data-step="${step}"] select`);
-  window.setTimeout(() => focusTarget?.focus(), 80);
-}
-
-function validateOnboardingStep(step) {
-  const section = $(`.onboarding-step[data-step="${step}"]`);
-  const required = $$('[required]', section);
-  return required.every((input) => input.reportValidity());
-}
-
-async function finishOnboarding() {
-  const form = $("#onboarding-form");
-  const button = $("#onboarding-next");
-  const file = $('[name="cv"]', form).files[0];
-  if (!file) {
-    toast("Add your CV", "Masar needs a readable CV to match jobs.", "error");
-    return;
-  }
-  setButtonBusy(button, true, "Building profile");
-  try {
-    const profile = formProfile(form);
-    await api("/api/profile", { method: "PUT", body: JSON.stringify(profile) });
-    await uploadCV(file);
-    await refreshState();
-    $("#onboarding").hidden = true;
-    navigate("review");
-    toast("Profile ready", "Review your CV next. You can connect an AI provider when you want a rewrite or a live search.");
-  } catch (error) {
-    toast("Could not finish setup", error.message, "error");
-  } finally {
-    setButtonBusy(button, false);
-  }
-}
-
-async function discoverLiveJobs() {
+async function discoverLiveJobs(cvVersion = "") {
   if (searchInProgress) return;
   if (!appState.profile?.cv_ready) {
     navigate("profile");
@@ -619,21 +575,30 @@ async function discoverLiveJobs() {
     const result = await api("/api/jobs/discover", {
       method: "POST",
       body: JSON.stringify({
+        cv_only: Boolean(cvVersion),
+        cv_version: cvVersion,
         keywords: $("#job-keywords").value,
         discipline: $("#job-discipline").value,
         location: $("#job-location").value,
         country: $("#job-country").value,
         max_results: 20,
         include_outreach: $("#include-outreach").checked,
+        plan_search: $("#plan-search").checked,
         include_contacts: $("#include-contacts").checked,
       }),
     });
     await refreshState();
+    $("#email-report").hidden = true;
     const coverage = `${result.openings} posted · ${result.outreach} proactive · ${result.public_contacts_found || 0} public HR contacts · ${result.sources_scanned} research sources`;
+    if (cvVersion) $("#match-note").textContent = matchSummary + " · " + result.count + " matches. Adjust filters to refine.";
     toast("Opportunity scan complete", `${result.count} verified lead${result.count === 1 ? "" : "s"} · ${coverage}.`);
+    const recovery = result.verification_plan?.[1];
+    if ($("#plan-search").checked && result.search_plan) toast("Search plan", result.search_plan.map(track => track.replaceAll("_", " ")).join(" · "));
+    if (recovery) toast("Backup sources checked", `Checked ${recovery.requested} more links and recovered ${recovery.accepted} matches.`);
     if (result.track_warnings?.length) toast("One research lane needs attention", result.track_warnings.join(" · "), "error");
   } catch (error) {
     renderJobs();
+    if (cvVersion) $("#match-note").textContent = error.message;
     toast("Live search failed", error.message, "error");
   } finally {
     searchInProgress = false;
@@ -683,6 +648,7 @@ async function discoverPublicContacts() {
       }),
     });
     await refreshState();
+    $("#email-report").hidden = true;
     const added = result.new_contacts_found || 0;
     const coverage = `${result.companies_with_contacts || 0} companies now have verified contacts · ${result.sources_scanned || 0} sources checked`;
     toast(
@@ -779,7 +745,7 @@ async function confirmSend() {
 
 function bindEvents() {
   ["profile-form", "ai-form", "smtp-form"].forEach((id) => $("#" + id).addEventListener("input", () => dirtyForms.add(id)));
-  window.addEventListener("popstate", () => navigate(location.hash.slice(1) || "review"));
+  window.addEventListener("popstate", () => navigate(location.hash.slice(1) || "discover"));
   window.addEventListener("beforeunload", (event) => { if (dirtyForms.size) { event.preventDefault(); event.returnValue = ""; } });
   document.addEventListener("click", async (event) => {
     const routeButton = event.target.closest("[data-route]");
@@ -809,7 +775,7 @@ function bindEvents() {
   });
 
   $("#mobile-settings").addEventListener("click", () => navigate("settings"));
-  $("#discover-button").addEventListener("click", discoverLiveJobs);
+  $("#discover-button").addEventListener("click", () => discoverLiveJobs(cvMatchVersion));
   $("#find-contacts-button").addEventListener("click", discoverPublicContacts);
   $("#prepare-button").addEventListener("click", prepareApplications);
   $("#confirm-send").addEventListener("click", confirmSend);
@@ -839,45 +805,7 @@ function bindEvents() {
     }
   });
 
-  $("#profile-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = $('button[type="submit"]', event.currentTarget);
-    setButtonBusy(button, true, "Saving");
-    try {
-      await saveProfile(event.currentTarget);
-      dirtyForms.delete("profile-form");
-      await refreshState();
-      $("#profile-save-status").textContent = "Saved just now";
-      toast("Profile saved", "Future matches will use these details.");
-    } catch (error) {
-      toast("Could not save profile", error.message, "error");
-    } finally { setButtonBusy(button, false); }
-  });
-
-  const cvInput = $("#cv-input");
-  cvInput.addEventListener("change", async () => {
-    if (!cvInput.files[0]) return;
-    $("#cv-label").textContent = cvInput.files[0].name;
-    try {
-      const result = await uploadCV(cvInput.files[0]);
-      await refreshState();
-      toast("CV ready", `${result.characters.toLocaleString()} characters extracted locally.`);
-    } catch (error) { toast("Could not read CV", error.message, "error"); }
-  });
-
-  const dropzone = $("#cv-dropzone");
-  ["dragenter", "dragover"].forEach((name) => dropzone.addEventListener(name, (event) => { event.preventDefault(); dropzone.classList.add("is-dragging"); }));
-  ["dragleave", "drop"].forEach((name) => dropzone.addEventListener(name, (event) => { event.preventDefault(); dropzone.classList.remove("is-dragging"); }));
-  dropzone.addEventListener("drop", async (event) => {
-    const file = event.dataTransfer?.files?.[0];
-    if (!file) return;
-    $("#cv-label").textContent = file.name;
-    try {
-      const result = await uploadCV(file);
-      await refreshState();
-      toast("CV ready", `${result.characters.toLocaleString()} characters extracted locally.`);
-    } catch (error) { toast("Could not read CV", error.message, "error"); }
-  });
+  bindQuickProfile();
 
   $("#ai-form").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -953,20 +881,9 @@ function bindEvents() {
     try {
       await api("/api/data", { method: "DELETE" });
       await refreshState();
-      $("#onboarding").hidden = false;
-      setOnboardingStep(1);
-      toast("Local data cleared", "The uploaded CV and saved application data were removed.");
+      dirtyForms.clear();
+      location.reload();
     } catch (error) { toast("Could not clear data", error.message, "error"); }
-  });
-
-  $("#onboarding-next").addEventListener("click", async () => {
-    if (!validateOnboardingStep(onboardingStep)) return;
-    if (onboardingStep < 3) setOnboardingStep(onboardingStep + 1);
-    else await finishOnboarding();
-  });
-  $("#onboarding-back").addEventListener("click", () => setOnboardingStep(Math.max(1, onboardingStep - 1)));
-  $('[name="cv"]', $("#onboarding-form")).addEventListener("change", (event) => {
-    $("#onboarding-cv-label").textContent = event.target.files[0]?.name || "Choose your CV";
   });
 
   $("#job-dialog").addEventListener("click", (event) => {
@@ -981,13 +898,13 @@ async function init() {
   bindEvents();
   try {
     await refreshState();
-    if (!appState.profile) {
-      $("#onboarding").hidden = false;
-      setOnboardingStep(1);
+    if (!appState.profile?.cv_ready && location.hash !== "#settings") {
+      showSetup(true);
+
     } else {
-      $("#onboarding").hidden = true;
+      showSetup(false);
     }
-    navigate(location.hash.slice(1) || "review");
+    navigate(location.hash.slice(1) || "discover");
   } catch (error) {
     toast("Masar could not start", error.message, "error");
   }

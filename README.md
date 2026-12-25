@@ -1,4 +1,4 @@
-<p align="center"><img src="static/assets/masar-symbol.png" width="88" alt="Masar logo"></p>
+<p align="center"><img src="static/assets/masar.svg" width="88" alt="Masar logo"></p>
 
 <h1 align="center">Masar</h1>
 
@@ -17,6 +17,12 @@ Nothing is sent automatically.
 **Status: active development.** Built for personal, local use—not a hosted multi-user service. Review generated content and source evidence before applying. Masar cannot guarantee an internship, exhaustive search coverage, or recruiter accuracy.
 
 [Get started](#quick-start) · [CV autofill](#cv-to-profile-autofill) · [Privacy](#privacy-and-safety) · [Contribute](CONTRIBUTING.md)
+
+## Special Topics in AI | Progress checkpoint
+
+Start with the [experiment and architecture](evaluation/README.md), [workflow JSON](evaluation/workflow.json), [32 labelled cases](evaluation/cases.json) and [measured outputs](evaluation/results.json). This is the Python implementation. The JSON describes the control flow for review.
+
+In Discover, expand **Adjust search filters** and turn on **Plan searches with AI** with employer outreach enabled. This opts into one additional model request. The planner selects research tools within the user's settings. Discovery can check a second batch of links when a higher-ranked source fails.
 
 ## The workflow
 
@@ -73,10 +79,10 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765). Keep the terminal running. 
 
 ## First run
 
-1. Complete the profile, including target disciplines and search locations, then upload a CV.
+1. Upload a CV directly. No profile form is required. See HANDOFF.md for the first-run workflow.
 2. In **Settings**, choose OpenRouter, OpenAI, or Ollama and connect it.
    Open **CV Studio** to review your writing, edit the single-column document, and preview/download a PDF. The local review and editor need no AI key. AI rewriting requires consent and a usable model. The score is a writing checklist, not an ATS certification or hiring prediction. The PDF template is intended for Latin-script CVs.
-3. Run an opportunity scan and inspect the evidence for every result.
+3. Use Discover → Match from CV for a saved document and inspect the evidence for every result.
    Use **Search HR on LinkedIn** in the opportunity radar whenever you want to refresh contacts for saved employers without repeating the full opportunity scan.
 4. Toggle only the opportunities you want, then prepare applications.
 5. Review and edit each draft. Approve only messages you want to send.
@@ -88,16 +94,20 @@ Revised CVs are drafts until you explicitly confirm their facts and choose to us
 
 ### CV-to-profile autofill
 
-In **My profile → Fill details from your CV**, choose an extraction model, give explicit consent, and extract your uploaded CV. Inspect the supporting quotations, select the fields to use, then save the profile. Existing values are unchecked by default. Edits made while extraction is running are protected; stale results from a different CV/profile cannot be applied. Extraction does not send applications or change the discovery model. Even with Ollama selected for discovery, this optional feature explicitly sends CV text through OpenRouter.
+Choose a CV to start matching, or use **Discover → Match from CV** for a saved document. No personal fields are required. Masar saves a new CV locally with its extracted details. Matching from an existing CV ignores manually entered details and leaves them intact. When connected, OpenRouter extracts supported facts and suggests job titles. The configured discovery provider searches using CV text. Charges may apply. Missing locations default to a remote search. Choose local mode to skip hosted processing and live search.
 
-Model selection reviewed **14 October 2026** against the live OpenRouter catalog:
+**CV details** lets you edit optional fields. **Adjust search filters** changes a search without editing the CV.
+
+**Discover → Check all emails** rechecks business addresses on saved source pages in parallel. A published address does not establish deliverability. No email is sent.
+
+Model selection reviewed **22 December 2026** against the live OpenRouter catalog:
 
 | Model | Input / million | Output / million | Role |
 | --- | --- | --- | --- |
-| [Mercury 2.5](https://openrouter.ai/inception/mercury-2.5) | $0.04 | $0.15 | Default value/latency candidate; schema-aligned output |
-| [Nex-N2.5-Mini](https://openrouter.ai/nex-agi/nex-n2.5-mini) | $0.025 | $0.10 | Lower-cost alternative |
+| [Solar Mini 4.5](https://openrouter.ai/upstage/solar-mini-4-5) | $0.03 | $0.12 | Default extraction model |
+| [Inkling 2 Mini](https://openrouter.ai/thinkingmachines/inkling-2-mini) | $0.02475 | $0.099 | Lower-cost alternative |
 
-Both were released in September 2026. These are engineering choices, **not a claim of benchmark-proven best CV accuracy or absolute lowest price**. Older and free models can cost less; an HTML-specialized extraction model is not automatically best for PDF-extracted resume text. Mercury's displayed pricing is promotional and can change. Each request checks the live catalog and uses provider-level ceilings of $0.10/M input and $0.40/M output, a 24,000-character source limit and 2,200 output-token limit. No automatic model escalation or paid retries are performed. A 3,000-input/1,000-output example costs approximately $0.00027 on Mercury at the cited rates; actual billable usage, including reasoning, varies.
+Discovery and rewriting default to deepseek/deepseek-v4.1-flash-1214 on OpenRouter or gpt-6.1-terra on OpenAI. For CV autofill, each request checks the live catalog and uses provider-level ceilings of $0.10/M input and $0.40/M output, a 24,000-character source limit and 2,200 output-token limit. No automatic model escalation or paid retries are performed. A 3,000-input/1,000-output example costs approximately $0.00021 on Solar Mini at the cited rates; actual billable usage, including reasoning, varies.
 
 Strict JSON validation and source-quote checks remove unsupported values. They do not prove semantic correctness: users must check whether a university is an education institution rather than an employer, and whether dates are graduation dates. Unstated preferences, availability and work authorization must be entered manually. Automated extraction tests use synthetic responses; live accuracy requires evaluation with a funded key and representative CVs.
 
@@ -111,10 +121,10 @@ Masar verifies hosted keys during connection without making a paid model request
 
 ### Ollama
 
-Install and start [Ollama](https://ollama.com/), then open Masar Settings. Masar inspects system RAM and supported NVIDIA VRAM and recommends a Qwen3 size. Pull the recommendation shown in the UI, for example:
+Install and start [Ollama](https://ollama.com/), then open Masar Settings. Masar inspects system RAM and supported NVIDIA VRAM and recommends a Qwen3.5 size. Pull the recommendation shown in the UI, for example:
 
 ```powershell
-ollama pull qwen3:8b
+ollama pull qwen3.5:9b
 ollama serve
 ```
 

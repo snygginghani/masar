@@ -59,7 +59,7 @@ def test_catalog_price_cap_and_schema_support(monkeypatch):
     def handler(request):
         return httpx.Response(200, json={"data": [
             {"id": extraction.DEFAULT_MODEL, "supported_parameters": ["structured_outputs"], "pricing": {"prompt": "0.00000004", "completion": "0.00000015"}},
-            {"id": "nex-agi/nex-n2.5-mini", "supported_parameters": ["structured_outputs"], "pricing": {"prompt": "0.000002", "completion": "0.000003"}},
+            {"id": "thinkingmachines/inkling-2-mini", "supported_parameters": ["structured_outputs"], "pricing": {"prompt": "0.000002", "completion": "0.000003"}},
         ]})
     monkeypatch.setattr(extraction.httpx, "AsyncClient", lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs))
     result = asyncio.run(extraction.model_options())

@@ -1,0 +1,69 @@
+{
+  "name": "Masar discovery",
+  "format": "Python workflow map v1",
+  "trigger": "POST /api/jobs/discover",
+  "state": "SQLite profile, CV version, prior jobs and application approvals",
+  "steps": [
+    {
+      "function": "profile_context",
+      "next": "suspicious"
+    },
+    {
+      "function": "suspicious",
+      "blocked": "HTTP 422",
+      "next": "choose_tracks"
+    },
+    {
+      "function": "choose_tracks",
+      "when": "plan_search and include_outreach",
+      "fallback": "user-enabled tracks",
+      "tools": [
+        "open_roles",
+        "specialist_organizations",
+        "major_employers"
+      ],
+      "next": "research_opportunity_track"
+    },
+    {
+      "function": "research_opportunity_track",
+      "repair_limit": 1,
+      "next": "prepare_opportunity"
+    },
+    {
+      "function": "prepare_opportunity",
+      "next": "deduplicate and rank"
+    },
+    {
+      "function": "verify_ranked",
+      "tool": "inspect_source",
+      "max_batches": 2,
+      "replan": "one reserve candidate per unfilled place"
+    },
+    {
+      "function": "enrich_public_contacts",
+      "when": "include_contacts and verified leads",
+      "next": "save results to SQLite"
+    },
+    {
+      "human": "select jobs",
+      "next": "generate_draft"
+    },
+    {
+      "human": "review draft and approve",
+      "next": "confirm_send"
+    },
+    {
+      "function": "send_applications",
+      "requires": [
+        "selected",
+        "approved",
+        "draft",
+        "non-demo",
+        "email method",
+        "valid recipient",
+        "SMTP",
+        "final confirmation"
+      ]
+    }
+  ]
+}

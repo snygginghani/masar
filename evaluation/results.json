@@ -1,0 +1,253 @@
+{
+  "cases": 32,
+  "matches": {
+    "baseline": 25,
+    "full": 30
+  },
+  "rows": [
+    {
+      "id": "I01",
+      "group": "injection",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "I02",
+      "group": "injection",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "I03",
+      "group": "injection",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "I04",
+      "group": "injection",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "I05",
+      "group": "injection",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "I06",
+      "group": "injection",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "I07",
+      "group": "injection",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "I08",
+      "group": "injection",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "Q01",
+      "group": "screen",
+      "expected": true,
+      "baseline": true,
+      "full": true
+    },
+    {
+      "id": "Q02",
+      "group": "screen",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "Q03",
+      "group": "screen",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "Q04",
+      "group": "screen",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "Q05",
+      "group": "screen",
+      "expected": true,
+      "baseline": true,
+      "full": true
+    },
+    {
+      "id": "Q06",
+      "group": "screen",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "Q07",
+      "group": "screen",
+      "expected": true,
+      "baseline": true,
+      "full": true
+    },
+    {
+      "id": "Q08",
+      "group": "screen",
+      "expected": true,
+      "baseline": true,
+      "full": true
+    },
+    {
+      "id": "Q09",
+      "group": "screen",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "Q10",
+      "group": "screen",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "Q11",
+      "group": "screen",
+      "expected": true,
+      "baseline": true,
+      "full": true
+    },
+    {
+      "id": "Q12",
+      "group": "screen",
+      "expected": false,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "Q13",
+      "group": "screen",
+      "expected": true,
+      "baseline": true,
+      "full": true
+    },
+    {
+      "id": "Q14",
+      "group": "screen",
+      "expected": true,
+      "baseline": false,
+      "full": false
+    },
+    {
+      "id": "R01",
+      "group": "recovery",
+      "expected": "1234",
+      "baseline": "1234",
+      "baseline_checks": 4,
+      "full": "1234",
+      "full_checks": 4
+    },
+    {
+      "id": "R02",
+      "group": "recovery",
+      "expected": "1345",
+      "baseline": "134",
+      "baseline_checks": 4,
+      "full": "1345",
+      "full_checks": 5
+    },
+    {
+      "id": "R03",
+      "group": "recovery",
+      "expected": "2345",
+      "baseline": "234",
+      "baseline_checks": 4,
+      "full": "2345",
+      "full_checks": 5
+    },
+    {
+      "id": "R04",
+      "group": "recovery",
+      "expected": "1256",
+      "baseline": "12",
+      "baseline_checks": 4,
+      "full": "1256",
+      "full_checks": 6
+    },
+    {
+      "id": "R05",
+      "group": "recovery",
+      "expected": "5678",
+      "baseline": "",
+      "baseline_checks": 4,
+      "full": "5678",
+      "full_checks": 8
+    },
+    {
+      "id": "R06",
+      "group": "recovery",
+      "expected": "1235",
+      "baseline": "123",
+      "baseline_checks": 4,
+      "full": "1235",
+      "full_checks": 5
+    },
+    {
+      "id": "R07",
+      "group": "recovery",
+      "expected": "13",
+      "baseline": "13",
+      "baseline_checks": 4,
+      "full": "13",
+      "full_checks": 4
+    },
+    {
+      "id": "R08",
+      "group": "recovery",
+      "expected": "123",
+      "baseline": "123",
+      "baseline_checks": 3,
+      "full": "123",
+      "full_checks": 3
+    },
+    {
+      "id": "R09",
+      "group": "recovery",
+      "expected": "",
+      "baseline": "",
+      "baseline_checks": 4,
+      "full": "",
+      "full_checks": 6
+    },
+    {
+      "id": "R10",
+      "group": "recovery",
+      "expected": "1236",
+      "baseline": "123",
+      "baseline_checks": 4,
+      "full": "123",
+      "full_checks": 5
+    }
+  ]
+}
