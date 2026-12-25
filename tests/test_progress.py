@@ -7,6 +7,32 @@ from masar_app import app as api
 from test_app import client, profile_payload
 
 
+@pytest.mark.parametrize("title,expected", [
+    ("Senior Analyst", [True, False, True]),
+    ("Finance Manager", [True, False, True]),
+    ("Data Intern", [True, True, False]),
+    ("Junior Designer", [True, True, False]),
+    ("Software Engineer", [True, True, True]),
+])
+def test_career_scopes(title, expected):
+    job = dict(company="Lab", title=title, url="https://lab.example/jobs/1", confidence_score=92)
+    assert [bool(api.prepare_opportunity(job, "open_roles", career_level=level))
+            for level in ("all", "early", "professional")] == expected
+
+
+def test_professional_prompt_and_draft(monkeypatch):
+    async def model(messages, **kwargs):
+        assert "experienced professional" in messages[1]["content"]
+        assert "Exclude senior" not in messages[1]["content"]
+        return {"content": '{"opportunities":[]}'}
+    monkeypatch.setattr(api, "ai_chat", model)
+    asyncio.run(api.research_opportunity_track(track="open_roles", profile={}, cv_text="Analyst",
+        keywords="Manager", discipline="Finance", location="Amman", country="Jordan",
+        limit=5, career_level="professional"))
+    subject, body = api.fallback_draft({}, {"company":"Lab", "opportunity_kind":"outreach"})
+    assert "internship" not in (subject+body).lower()
+
+
 def test_experiment_reproducible():
     result = asyncio.run(evaluate())
     assert result == json.loads((ROOT / "results.json").read_text())

@@ -27,7 +27,7 @@ async def evaluate():
             item = dict(company="Lab", title="AI Intern", location="Amman",
                         url="https://lab.example/intern", confidence_score=90)
             item.update({k:v for k,v in case.items() if k not in row})
-            row["baseline"] = row["full"] = prepare_opportunity(item, "open_roles", "Amman") is not None
+            row["baseline"] = row["full"] = prepare_opportunity(item, "open_roles", "Amman", career_level="early") is not None
         rows.append(row)
     return {"cases": len(rows), "matches": {m:sum(r[m]==r["expected"] for r in rows)
             for m in ["baseline", "full"]}, "rows": rows}

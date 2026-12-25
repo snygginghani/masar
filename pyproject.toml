@@ -2,7 +2,7 @@
 name = "masar-opportunity-engine"
 version = "0.3.0"
 requires-python = ">=3.11"
-description = "A local, approval-first internship and early-career opportunity engine for any field and location"
+description = "A local, approval-first job discovery and application tool for any field and location"
 dependencies = [
     "fastapi>=0.116,<1",
     "httpx>=0.28,<1",

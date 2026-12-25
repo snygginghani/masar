@@ -185,7 +185,7 @@ function jobCard(job) {
         </div>
       </div>
       <div class="job-detail-col">
-        <strong>${escapeHTML(isOutreach ? "Proactive inquiry" : (job.employment_type || "Internship"))}</strong>
+        <strong>${escapeHTML(isOutreach ? "Proactive inquiry" : (job.employment_type || "Not stated"))}</strong>
         <span>${escapeHTML(isOutreach ? "No advertised role" : (job.posted_date || "Date not stated"))}</span>
         <span>${publicContactCount ? `${publicContactCount} verified HR contact${publicContactCount === 1 ? "" : "s"}` : (isOutreach ? "Official contact page" : "Application page")}</span>
       </div>
@@ -267,7 +267,7 @@ function openJobDialog(id) {
     <div class="dialog-meta">
       <span class="tag">${icons.map}${escapeHTML(job.location)}</span>
       <span class="tag">${escapeHTML(job.workplace || "Not stated")}</span>
-      <span class="tag">${escapeHTML(job.employment_type || "Internship")}</span>
+      <span class="tag">${escapeHTML(job.employment_type || "Not stated")}</span>
       <span class="tag opportunity-kind ${isOutreach ? "outreach" : "opening"}">${isOutreach ? "Proactive outreach" : "Posted opening"}</span>
       <span class="tag">Source confidence: ${escapeHTML(job.confidence_score || 50)}%</span>
       ${!isOutreach ? `<span class="tag">Posted: ${escapeHTML(job.posted_date || "Not stated")}</span>` : ""}
@@ -582,6 +582,7 @@ async function discoverLiveJobs(cvVersion = "") {
         location: $("#job-location").value,
         country: $("#job-country").value,
         max_results: 20,
+        career_level: $("#career-level").value,
         include_outreach: $("#include-outreach").checked,
         plan_search: $("#plan-search").checked,
         include_contacts: $("#include-contacts").checked,

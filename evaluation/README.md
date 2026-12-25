@@ -23,6 +23,8 @@ The first command writes results.json. The second checks the saved results again
 
 ## Paired evaluation
 
+The original 22 screening decisions explicitly use the early-career filter to preserve the original labels. Tests for general and experienced searches are separate in tests/test_progress.py.
+
 Both versions use identical screening. The sole ablation removes the second verification batch. The first 22 decisions are shared by construction. The other ten cases run both settings of the production verification function. A pattern digit denotes a reachable (1) or unavailable (0) synthetic page in descending rank order. The expected string lists the ranks of the first four reachable pages, or all reachable pages when fewer exist. An empty string means abstain.
 
 | Group | One batch | With recovery |

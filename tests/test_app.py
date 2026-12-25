@@ -140,7 +140,8 @@ def test_prepare_opportunity_enforces_quality_rules() -> None:
         "url": "https://example.com/jobs/ai",
         "confidence_score": 90,
     }
-    assert app_module.prepare_opportunity(base, "open_roles") is None
+    assert app_module.prepare_opportunity(base, "open_roles", career_level="early") is None
+    assert app_module.prepare_opportunity(base, "open_roles")["employment_type"] == "Not stated"
 
     outreach = app_module.prepare_opportunity(
         {
@@ -154,7 +155,7 @@ def test_prepare_opportunity_enforces_quality_rules() -> None:
     )
     assert outreach is not None
     assert outreach["opportunity_kind"] == "outreach"
-    assert outreach["title"] == "Proactive Internship Inquiry"
+    assert outreach["title"] == "Career Inquiry"
     assert outreach["contact_email"] == "careers@example.com"
 
 

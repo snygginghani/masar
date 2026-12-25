@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Masar is an approval-first opportunity engine for internships and early-career roles in any field, anywhere.">
+  <meta name="description" content="Masar is an approval-first opportunity engine for jobs and internships at every career stage in any field, anywhere.">
   <title>Masar — Career workspace</title>
   <link rel="icon" type="image/svg+xml" href="/static/assets/masar.svg">
   <link rel="stylesheet" href="/static/styles.css">
@@ -116,6 +116,11 @@
             <label class="target-field"><span>Country</span><input id="job-country" placeholder="e.g. Spain" autocomplete="country-name"></label>
           </div>
           <div class="search-options">
+            <label class="field"><span>Career level</span><select id="career-level">
+              <option value="all">All career levels</option>
+              <option value="early">Internships and entry level</option>
+              <option value="professional">Experienced and management</option>
+            </select></label>
             <label class="outreach-option" for="plan-search">
               <input id="plan-search" type="checkbox">
               <span class="option-control" aria-hidden="true"></span>
@@ -124,7 +129,7 @@
             <label class="outreach-option" for="include-outreach">
               <input id="include-outreach" type="checkbox" checked>
               <span class="option-control" aria-hidden="true"></span>
-              <span><strong>Include companies without openings</strong><small>Find relevant teams without a posted internship. Published contacts only.</small></span>
+              <span><strong>Include companies without openings</strong><small>Find relevant teams without a posted vacancy. Published contacts only.</small></span>
             </label>
             <label class="outreach-option" for="include-contacts">
               <input id="include-contacts" type="checkbox" checked>
@@ -228,7 +233,7 @@
               <label class="field"><span>Availability</span><input name="availability" placeholder="e.g. Immediately"></label>
               <label class="field"><span>LinkedIn</span><input name="linkedin" type="url" placeholder="https://linkedin.com/in/..."></label>
               <label class="field"><span>Portfolio / GitHub</span><input name="portfolio" type="url" placeholder="https://github.com/..."></label>
-              <label class="field"><span>Internship type</span><select name="internship_type"><option>Any</option><option>Paid only</option><option>Part-time</option><option>Full-time</option></select></label>
+              <label class="field"><span>Employment preference</span><select name="internship_type"><option>Any</option><option>Paid only</option><option>Part-time</option><option>Full-time</option></select></label>
               <label class="field"><span>Weekly availability</span><input name="weekly_hours" placeholder="e.g. 30 hours"></label>
               <label class="field"><span>Work authorization</span><input name="work_authorization" placeholder="e.g. Authorized in Spain"></label>
               <label class="field"><span>Compensation</span><select name="salary_preference"><option>Open to discuss</option><option>Paid roles only</option><option>Unpaid is acceptable</option></select></label>
@@ -341,7 +346,7 @@
   <div class="onboarding" id="onboarding" hidden>
     <div class="onboarding-art" aria-hidden="true">
       <div class="onboarding-brand"><span class="brand-mark"><img src="/static/assets/masar.svg" alt=""></span><strong>Masar</strong></div>
-      <div class="art-copy"><h2>Your career<br>workspace<span>.</span></h2><p>Find early-career roles, refine your CV and review every application before it goes out.</p></div>
+      <div class="art-copy"><h2>Your career<br>workspace<span>.</span></h2><p>Find roles that match your experience, refine your CV and review every application before it goes out.</p></div>
       <img class="city" alt="" src="/static/assets/route.svg">
     </div>
     <div class="onboarding-form-wrap">

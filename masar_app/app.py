@@ -16,7 +16,7 @@ import uuid
 from datetime import UTC, date, datetime
 from email.message import EmailMessage
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 import httpx
@@ -256,6 +256,7 @@ class SMTPPayload(BaseModel):
 
 
 class DiscoverPayload(BaseModel):
+    career_level: Literal["all", "early", "professional"] = "all"
     plan_search: bool = False
     cv_only: bool = False
     cv_version: str = ""
@@ -432,7 +433,7 @@ async def openrouter_chat(
         "Authorization": f"Bearer {key}",
         "Content-Type": "application/json",
         "HTTP-Referer": "http://localhost:8765",
-        "X-OpenRouter-Title": "Masar Internship Finder",
+        "X-OpenRouter-Title": "Masar Job Search",
     }
     try:
         async with httpx.AsyncClient(timeout=90) as client:
@@ -816,26 +817,28 @@ async def research_opportunity_track(
     location: str,
     country: str,
     limit: int,
+    career_level: str = "all",
 ) -> tuple[list[dict[str, Any]], int]:
     today = date.today().isoformat()
     target_area = ", ".join(part for part in (location, country) if part)
     field = discipline or keywords or "the candidate's target field"
+    scope = {"all": "jobs at any level matching the CV, including internships and management", "early": "internships, graduate and entry-level jobs requiring at most two years", "professional": "experienced professional, senior or management jobs excluding internships and entry-level roles"}[career_level]
     search_queries = [
-        f'{keywords or field} internship OR trainee OR "entry level" {target_area}',
+        f'{keywords or field} {scope} {target_area}',
         f'{field} companies careers contact {target_area}',
-        f'{field} graduate program OR student opportunity {target_area}',
+        f'{keywords or field} vacancies hiring {target_area}',
     ]
     if track == "open_roles":
         objective = f"""
-Find CURRENT, OPEN internships, traineeships, graduate programs, or genuinely entry-level roles related
-to {keywords or field}. Search exact role phrases, close synonyms, skills found in the CV, junior,
-assistant, apprentice, placement, graduate, and university-student variants. Cover employer career pages,
+Find CURRENT, OPEN {scope} related
+to {keywords or field}. Search exact titles, synonyms and skills found in the CV.
+Respect the requested seniority. Cover employer career pages,
 reputable job boards, university career pages, professional associations, startups, consultancies, public
 institutions, and established employers relevant to this field in {target_area}. Prefer direct employer
 pages and direct job URLs.
 
-For every result set opportunity_kind to "opening" and search_track to "open_roles". Exclude senior,
-manager, expired, closed, and roles requiring more than two years of experience. A posted role needs a
+For every result set opportunity_kind to "opening" and search_track to "open_roles". Exclude expired
+or closed listings. A posted role needs a
 direct source URL and evidence that it is open as of today. Never use a search-results URL when a direct
 listing is available.
 """
@@ -847,9 +850,9 @@ listing is available.
         )
         objective = f"""
 Find organizations with a REAL office, team, program, or hiring presence in {target_area} that do meaningful
-work related to {field}—even if they are not advertising an internship. {coverage}
+work related to {field}—even if they are not advertising a vacancy. Look for teams relevant to {scope}. {coverage}
 
-For every result set opportunity_kind to "outreach", title to "Proactive Internship Inquiry — {field}",
+For every result set opportunity_kind to "outreach", title to "Career Inquiry — {field}",
 and search_track to "{track}". Use the organization's official website, careers page, or a
 public company/recruiting page as url. Only include a contact email, contact name, or HR/recruiting role
 when it is explicitly published in a cited source. NEVER guess email patterns, infer private addresses,
@@ -866,12 +869,12 @@ Today is {today}. You are researching opportunities for one candidate in {target
 Return at most {limit} high-quality, distinct results. Accuracy is more important than count.
 Every result must have at least one reachable-looking evidence URL. Never invent facts, openings,
 contacts, dates, requirements, or URLs. Score CV fit only from the supplied profile and CV. Put uncertainty,
-student/graduate conflicts, and missing requirements in gaps. confidence_score measures source confidence,
+experience or eligibility conflicts, and missing requirements in gaps. confidence_score measures source confidence,
 not candidate fit: 90+ requires a direct official source; 75-89 may use a direct reputable job/company page;
 below 75 should normally be excluded.
 
 Do not recommend proactive outreach to an organization shown as the candidate's current employer unless
-there is a clearly separate, advertised student program that fits the candidate.
+there is a clearly separate, advertised position that fits the candidate.
 
 Candidate profile:
 {json.dumps(profile, ensure_ascii=False)}
@@ -1910,7 +1913,8 @@ async def load_demo_jobs() -> dict[str, Any]:
 
 
 def prepare_opportunity(
-    item: dict[str, Any], track: str, location_target: str = "", country_target: str = ""
+    item: dict[str, Any], track: str, location_target: str = "", country_target: str = "",
+    career_level: str = "all",
 ) -> dict[str, Any] | None:
     if not isinstance(item, dict) or unsafe_record(item):
         return None
@@ -1918,7 +1922,7 @@ def prepare_opportunity(
     company = str(item.get("company") or "").strip()[:160]
     title = str(item.get("title") or "").strip()[:160]
     if kind == "outreach":
-        title = "Proactive Internship Inquiry"
+        title = {"all": "Career Inquiry", "early": "Early Career Inquiry", "professional": "Professional Role Inquiry"}[career_level]
     location = str(item.get("location") or "").strip()[:160]
     url = normalize_url(item.get("url"))
     if not company or not title or not url:
@@ -1933,7 +1937,9 @@ def prepare_opportunity(
     is_remote = "remote" in location_folded or "remote" in " ".join(target_terms)
     if target_terms and location and not is_remote and not any(term in location_folded for term in target_terms):
         return None
-    if kind == "opening" and re.search(r"\b(senior|sr|manager|director|lead|head|principal)\b", title, re.I):
+    if kind == "opening" and career_level == "professional" and re.search(r"\b(intern|internship|trainee|junior|jr|entry[- ]level|apprentice)\b", title, re.I):
+        return None
+    if kind == "opening" and career_level == "early" and re.search(r"\b(senior|sr|manager|director|lead|head|principal)\b", title, re.I):
         return None
     if kind == "opening" and re.search(r"/(jobs/)?search(?:[/?#]|$)", urlparse(url).path, re.I):
         return None
@@ -1968,7 +1974,7 @@ def prepare_opportunity(
         "location": location or ", ".join(part for part in (location_target, country_target) if part),
         "workplace": str(item.get("workplace") or "Not stated")[:60],
         "employment_type": str(
-            item.get("employment_type") or ("Proactive outreach" if kind == "outreach" else "Internship")
+            item.get("employment_type") or ("Proactive outreach" if kind == "outreach" else "Not stated")
         )[:80],
         "summary": str(item.get("summary") or "")[:1200],
         "requirements": normalize_list(item.get("requirements"), 10),
@@ -1992,7 +1998,7 @@ def prepare_opportunity(
 
 
 RESEARCH_TOOLS = {
-    "open_roles": "Find current entry-level vacancies on direct listing pages.",
+    "open_roles": "Find current vacancies at the requested career level on direct listing pages.",
     "specialist_organizations": "Find field-specific employers for an unsolicited inquiry.",
     "major_employers": "Find relevant departments inside larger employers for an inquiry.",
 }
@@ -2038,7 +2044,7 @@ async def discover_jobs(payload: DiscoverPayload) -> dict[str, Any]:
         if not location and not country:
             location = "Remote"
         if not keywords and not discipline:
-            keywords = "entry-level roles matching the skills and education in the supplied CV"
+            keywords = "roles matching the skills, experience and education in the supplied CV"
     if not location and not country:
         raise HTTPException(422, "Enter at least a city, region, or country to search.")
     if not keywords and not discipline:
@@ -2067,6 +2073,7 @@ async def discover_jobs(payload: DiscoverPayload) -> dict[str, Any]:
                 location=location,
                 country=country,
                 limit=per_track,
+                career_level=payload.career_level,
             )
             for track in tracks
         ),
@@ -2090,7 +2097,7 @@ async def discover_jobs(payload: DiscoverPayload) -> dict[str, Any]:
     prepared: list[dict[str, Any]] = []
     seen: set[str] = set()
     for raw_item, track in raw_items:
-        item = prepare_opportunity(raw_item, track, location, country)
+        item = prepare_opportunity(raw_item, track, location, country, payload.career_level)
         if not item:
             continue
         key = f"{item['opportunity_kind']}:{item['title'].casefold()}:{company_key(item['company'])}"
@@ -2303,12 +2310,12 @@ def fallback_draft(profile: dict[str, Any], job: dict[str, Any]) -> tuple[str, s
     skills = ", ".join(profile.get("skills") or []) or "the projects and skills described in my CV"
     field = ", ".join(profile.get("disciplines") or []) or profile.get("degree") or "this field"
     if job.get("opportunity_kind") == "outreach":
-        subject = f"Internship Inquiry — {field} — {profile.get('full_name', '')}"
+        subject = f"Career Inquiry — {field} — {profile.get('full_name', '')}"
         body = f"""Hello {job['company']} team,
 
 I am reaching out proactively because your work relates closely to the direction I am building toward in {field}. My CV outlines my background, including {skills}.
 
-Although I did not find a posted internship, I would be grateful to be considered for an internship, student project, or junior opportunity where I could contribute and learn from your team. My CV is attached for context.
+I would be grateful to hear about current or upcoming roles that match my background. My CV is attached for context.
 
 Thank you for your time. I would be happy to share project examples or discuss where my background may be useful.
 
@@ -2322,7 +2329,7 @@ Best regards,
 
 I am writing to apply for the {job['title']} opportunity in {job.get('location') or 'your team'}. My CV includes details about {skills}.
 
-I would value the opportunity to contribute, learn from your team, and discuss how my projects and coursework could support your work. My CV is attached for review.
+I would value the opportunity to contribute, learn from your team, and discuss how my experience could support your work. My CV is attached for review.
 
 Thank you for your time.
 
@@ -2337,7 +2344,7 @@ async def generate_draft(profile: dict[str, Any], cv_text: str, job: dict[str, A
     if not provider_is_connected():
         return fallback_draft(profile, job)
     prompt = f"""
-Write a concise, truthful internship email for this candidate and opportunity. Use a warm, professional
+Write a concise, truthful job application or inquiry email matching the position and seniority. Only mention internships when relevant. Write for this candidate and opportunity. Use a warm, professional
 tone appropriate for the candidate's location and field. If opportunity_kind is "outreach", explicitly acknowledge that there is no
 advertised role and make a respectful proactive inquiry; do not imply the company is hiring. Mention only
 skills and experience supported by the profile/CV. Do not invent metrics, contacts, openings, or company

@@ -52,7 +52,7 @@ function showSuggestions(result, before) {
   idea("disciplines", value("degree"));
   idea("search_locations", value("city") || value("country"));
   idea("preferred_roles", result.role_ideas?.join(", ") ||
-    (value("disciplines") ? value("disciplines").split(",")[0] + " intern" : ""));
+    (value("disciplines") ? value("disciplines").split(",")[0] : ""));
   let filled = 0, alternatives = 0;
   for (const item of items) {
     const input = form.elements.namedItem(item.field);

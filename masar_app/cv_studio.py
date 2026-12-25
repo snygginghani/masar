@@ -73,7 +73,7 @@ def review_text(text: str, profile: dict) -> dict:
               "Add truthful measures of scope or results where available, such as records processed, tests, time saved, or people served. Do not invent numbers.")
     length_score = 10 if 250 <= len(words) <= 850 else 5 if 150 <= len(words) <= 1200 else 0
     criterion("Focus & length", length_score, 10, f"{len(words)} extracted words.",
-              "Aim for a focused one- or two-page early-career CV. Keep the strongest relevant projects and shorten repeated descriptions.")
+              "Aim for a focused CV tailored to the target role. Keep the strongest relevant projects and shorten repeated descriptions.")
     recommendations.append({"title": "Final editorial pass", "detail": "Check reverse chronology, consistent verb tense, spelling, and working links. Keep the most relevant projects first and remove duplicated descriptions.", "priority": "Review"})
     score = sum(c["score"] for c in criteria)
     return {"score": score, "criteria": criteria, "recommendations": recommendations,

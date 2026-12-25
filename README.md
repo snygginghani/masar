@@ -10,11 +10,11 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-174d3c" alt="MIT License"></a>
 </p>
 
-Masar is a local, approval-first opportunity engine for internships, traineeships, graduate programs, and entry-level roles. It works with any major, city, region, or country. It finds posted opportunities and relevant organizations worth contacting proactively, then stops and waits for the candidate to choose what moves forward.
+Masar is a local, approval-first opportunity engine for jobs at all career levels, including internships, experienced positions and management roles. It works with any major, city, region, or country. It finds posted opportunities and relevant organizations worth contacting proactively, then stops and waits for the candidate to choose what moves forward.
 
 Nothing is sent automatically.
 
-**Status: active development.** Built for personal, local use—not a hosted multi-user service. Review generated content and source evidence before applying. Masar cannot guarantee an internship, exhaustive search coverage, or recruiter accuracy.
+**Status: active development.** Built for personal, local use—not a hosted multi-user service. Review generated content and source evidence before applying. Masar cannot guarantee a job, exhaustive search coverage, or recruiter accuracy.
 
 [Get started](#quick-start) · [CV autofill](#cv-to-profile-autofill) · [Privacy](#privacy-and-safety) · [Contribute](CONTRIBUTING.md)
 
@@ -39,7 +39,7 @@ Build a profile from your CV, improve its presentation, research relevant opport
 - Evidence-linked candidate-detail extraction via dedicated low-cost OpenRouter models, with per-field selection before saving
 - Three research lanes: posted roles, specialist organizations, and established employers with relevant teams
 - Direct-source preference, URL reachability checks, evidence links, source confidence, CV-fit reasons, and honest gaps
-- Proactive internship inquiries that never pretend an advertised vacancy exists
+- Proactive employment inquiries that never pretend an advertised vacancy exists
 - Dedicated small-batch research across public LinkedIn profiles, public LinkedIn hiring posts, and official company pages for recruiters, talent-acquisition, people-operations, campus-hiring, and early-careers contacts
 - Every saved contact needs a reachable professional source; guessed, personal, and unconfirmed email addresses are discarded
 - Toggle-based shortlist, editable drafts, per-message approval, and a final send confirmation
@@ -149,7 +149,7 @@ Masar favors precision over result count:
 
 1. It asks the model to search role synonyms and CV-supported adjacent titles.
 2. It separately researches specialist organizations and larger employers with relevant teams.
-3. It rejects senior roles, generic search-result pages, low-confidence records, and location mismatches.
+3. The optional early-career filter excludes senior titles. All modes reject generic search-result pages, low-confidence records, and location mismatches.
 4. It fetches each saved source. Unreachable records are discarded.
 5. A contact email survives only when it appears on the saved public page.
 6. A dedicated enrichment pass searches small employer batches across public LinkedIn profiles, public LinkedIn hiring posts, and official company pages. It keeps up to three current recruiting contacts per organization only after verifying the role plus the person's name or published work email on the cited page.
