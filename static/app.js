@@ -293,11 +293,22 @@ async function toggleJobSelection(id, selected) {
   renderJobs();
   try {
     await api(`/api/jobs/${encodeURIComponent(id)}/selection`, { method: "PATCH", body: JSON.stringify({ selected }) });
+    if (!selected) {
+      for (const draft of appState.applications) {
+        if (draft.job_id === id && draft.status === "draft") draft.approved = false;
+      }
+    }
+    renderApplications();
   } catch (error) {
     job.selected = previous;
     renderAll();
     toast("Could not update selection", error.message, "error");
   }
+}
+
+function isApprovedEmail(item) {
+  return item.method === "email" && item.approved && item.status === "draft"
+    && appState.jobs.some((job) => job.id === item.job_id && job.selected);
 }
 
 function renderApplications() {
@@ -315,6 +326,7 @@ function renderApplications() {
   }
   list.innerHTML = applications.map((application) => {
     const isSent = application.status === "sent";
+    const selected = appState.jobs.some((job) => job.id === application.job_id && job.selected);
     const external = application.method === "external";
     const proactive = application.opportunity_kind === "outreach";
     return `
@@ -339,13 +351,15 @@ function renderApplications() {
               ? `<a class="button button-coral" href="${escapeHTML(application.job_url || "#")}" target="_blank" rel="noreferrer">Open application page ${icons.external}</a>`
               : isSent
                 ? `<div class="approval-banner">${icons.check}<div><strong>Email sent</strong><span>${application.sent_at ? new Date(application.sent_at).toLocaleString() : ""}</span></div></div>`
-                : `<label class="approval-check"><input type="checkbox" data-approve-application ${application.approved ? "checked" : ""}><span><strong>Approve this email</strong><br>I checked the job, recipient, subject, and message.</span></label>`}
+                : !selected
+                  ? `<p>Select this job again in Discover to approve its email.</p>`
+                  : `<label class="approval-check"><input type="checkbox" data-approve-application ${application.approved ? "checked" : ""}><span><strong>Approve this email</strong><br>I checked the job, recipient, subject, and message.</span></label>`}
           </aside>
         </div>
       </article>`;
   }).join("");
 
-  const approved = applications.filter((item) => item.method === "email" && item.approved && item.status !== "sent");
+  const approved = applications.filter(isApprovedEmail);
   if (applications.some((item) => item.method === "email" && item.status !== "sent")) {
     list.insertAdjacentHTML("beforeend", `
       <div class="send-dock">
@@ -703,7 +717,7 @@ async function updateApplication(card, values) {
       body: JSON.stringify(values),
     });
     const item = appState.applications.find((application) => application.id === card.dataset.applicationId);
-    if (item) Object.assign(item, values);
+    if (item) Object.assign(item, { approved: false }, values);
     renderApplications();
   } catch (error) {
     toast("Could not save draft", error.message, "error");
@@ -713,7 +727,7 @@ async function updateApplication(card, values) {
 
 function openSendConfirm() {
   pendingSendIds = appState.applications
-    .filter((item) => item.method === "email" && item.approved && item.status !== "sent")
+    .filter(isApprovedEmail)
     .map((item) => item.id);
   if (!pendingSendIds.length) return;
   if (!appState.integrations.smtp_connected) {

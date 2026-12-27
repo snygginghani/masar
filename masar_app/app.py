@@ -55,6 +55,9 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 app = FastAPI(title="Masar", version="0.3.0")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
+# The local server runs one event loop. Reserve each draft across the SMTP await.
+sending_ids: set[str] = set()
+
 # Secrets are intentionally ephemeral. Restarting the server clears them.
 runtime_secrets: dict[str, Any] = {
     "ai_provider": "openrouter",
@@ -2302,6 +2305,10 @@ async def select_job(job_id: str, payload: SelectionPayload) -> dict[str, Any]:
         if row["demo"] and payload.selected:
             raise HTTPException(409, "Demo jobs cannot be selected for application.")
         connection.execute("UPDATE jobs SET selected=? WHERE id=?", (int(payload.selected), job_id))
+        if not payload.selected:
+            connection.execute(
+                "UPDATE applications SET approved=0 WHERE job_id=? AND status='draft'", (job_id,)
+            )
     return {"ok": True, "selected": payload.selected}
 
 
@@ -2389,7 +2396,15 @@ async def prepare_applications(payload: JobIdsPayload) -> dict[str, Any]:
         method = "email" if job.get("contact_email") else "external"
         app_id = uuid.uuid4().hex
         with db() as connection:
+            # Selection and delivery can change while the provider generates text.
+            current = connection.execute(
+                "SELECT selected, status FROM jobs WHERE id=?", (job_id,)
+            ).fetchone()
+            if not current or not current["selected"] or current["status"] == "applied":
+                continue
             existing = connection.execute("SELECT id FROM applications WHERE job_id=?", (job_id,)).fetchone()
+            if existing and existing["id"] in sending_ids:
+                continue
             if existing:
                 connection.execute(
                     "UPDATE applications SET subject=?, body=?, recipient=?, method=?, status='draft', approved=0 WHERE job_id=?",
@@ -2419,6 +2434,8 @@ async def update_application(application_id: str, payload: ApplicationUpdatePayl
                 raise HTTPException(422, "Enter a valid recipient email.")
             fields.append(f"{name}=?")
             values.append(value[:5000])
+    if fields and payload.approved:
+        raise HTTPException(422, "Save your edits before approving the draft.")
     if payload.approved is not None:
         fields.append("approved=?")
         values.append(int(payload.approved))
@@ -2428,6 +2445,20 @@ async def update_application(application_id: str, payload: ApplicationUpdatePayl
         return {"ok": True}
     values.append(application_id)
     with db() as connection:
+        draft = connection.execute(
+            """SELECT applications.status, applications.method, applications.recipient, jobs.selected
+               FROM applications JOIN jobs ON jobs.id=applications.job_id WHERE applications.id=?""",
+            (application_id,),
+        ).fetchone()
+        if not draft:
+            raise HTTPException(404, "Application not found.")
+        if draft["status"] != "draft" or application_id in sending_ids:
+            raise HTTPException(409, "Only unsent drafts can be edited.")
+        if payload.approved and (
+            not draft["selected"] or draft["method"] != "email"
+            or not EMAIL_RE.fullmatch(draft["recipient"] or "")
+        ):
+            raise HTTPException(409, "Select the job and check the recipient before approving.")
         cursor = connection.execute(
             f"UPDATE applications SET {', '.join(fields)} WHERE id=?", values  # noqa: S608 (fixed field names)
         )
@@ -2489,7 +2520,8 @@ async def send_applications(payload: SendPayload) -> dict[str, Any]:
             continue
         application = dict(row)
         if (
-            application["status"] != "draft"
+            application_id in sending_ids
+            or application["status"] != "draft"
             or not application["approved"]
             or not application["selected"]
             or application["demo"]
@@ -2498,6 +2530,7 @@ async def send_applications(payload: SendPayload) -> dict[str, Any]:
         ):
             failed.append({"id": application_id, "error": "Application is not eligible to send."})
             continue
+        sending_ids.add(application_id)
         try:
             await asyncio.to_thread(send_one_email, application, profile_row)
             with db() as connection:
@@ -2508,6 +2541,8 @@ async def send_applications(payload: SendPayload) -> dict[str, Any]:
             sent.append(application_id)
         except (smtplib.SMTPException, OSError) as exc:
             failed.append({"id": application_id, "error": str(exc)[:240]})
+        finally:
+            sending_ids.discard(application_id)
     return {"ok": not failed, "sent": sent, "failed": failed}
 
 

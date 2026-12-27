@@ -75,7 +75,8 @@ def test_profile_cv_and_demo_safety(client: TestClient) -> None:
     assert blocked.status_code == 409
 
 
-def test_approval_gates_for_real_job(client: TestClient) -> None:
+@pytest.fixture()
+def real_job(client: TestClient) -> str:
     client.put("/api/profile", json=profile_payload())
     client.post(
         "/api/cv",
@@ -97,6 +98,77 @@ def test_approval_gates_for_real_job(client: TestClient) -> None:
                     'careers@example.com','Today',88,'[\"Python\"]','[]',0,0,1,'2026-08-29T00:00:00Z')"""
         )
 
+    return "real-1"
+
+
+@pytest.fixture()
+def approved_draft(client, real_job, monkeypatch):
+    client.patch(f"/api/jobs/{real_job}/selection", json={"selected": True})
+    result = client.post("/api/applications/prepare", json={"job_ids": [real_job]})
+    draft = result.json()["application_ids"][0]
+    assert client.patch(f"/api/applications/{draft}", json={"approved": True}).is_success
+    monkeypatch.setitem(app_module.runtime_secrets, "smtp", {"password": "test"})
+    return draft
+
+
+def test_deselect_requires_fresh_approval(client, real_job, approved_draft):
+    selection = f"/api/jobs/{real_job}/selection"
+    assert client.patch(selection, json={"selected": False}).is_success
+    assert client.patch(f"/api/applications/{approved_draft}", json={"approved": True}).status_code == 409
+    assert client.patch(selection, json={"selected": True}).is_success
+    assert not client.get("/api/state").json()["applications"][0]["approved"]
+
+
+def test_edit_requires_separate_approval(client, approved_draft):
+    url = f"/api/applications/{approved_draft}"
+    assert client.patch(url, json={"body": "Changed", "approved": True}).status_code == 422
+    assert client.patch(url, json={"body": "Changed"}).is_success
+    assert not client.get("/api/state").json()["applications"][0]["approved"]
+
+
+def test_overlapping_sends_and_sent_edits(client, approved_draft, monkeypatch):
+    payload = {"application_ids": [approved_draft], "confirm_send": True}
+    url = f"/api/applications/{approved_draft}"
+    calls = []
+
+    def deliver(application, profile):
+        calls.append(application["id"])
+        if len(calls) == 1:
+            assert client.post("/api/applications/send", json=payload).json()["sent"] == []
+            assert client.patch(url, json={"subject": "Changed"}).status_code == 409
+
+    monkeypatch.setattr(app_module, "send_one_email", deliver)
+    assert client.post("/api/applications/send", json=payload).json()["sent"] == [approved_draft]
+    assert calls == [approved_draft]
+    assert client.patch(url, json={"subject": "Changed"}).status_code == 409
+
+
+def test_late_draft_cannot_overwrite_sent_email(client, real_job, approved_draft, monkeypatch):
+    async def delayed_draft(*args):
+        payload = {"application_ids": [approved_draft], "confirm_send": True}
+        assert client.post("/api/applications/send", json=payload).json()["sent"] == [approved_draft]
+        return "Late subject", "Late body"
+
+    monkeypatch.setattr(app_module, "generate_draft", delayed_draft)
+    monkeypatch.setattr(app_module, "send_one_email", lambda *args: None)
+    result = client.post("/api/applications/prepare", json={"job_ids": [real_job]})
+    assert result.json()["count"] == 0
+    assert client.get("/api/state").json()["applications"][0]["status"] == "sent"
+
+
+def test_retry_after_smtp_error(client, approved_draft, monkeypatch):
+    payload = {"application_ids": [approved_draft], "confirm_send": True}
+
+    def offline(*args):
+        raise OSError("Offline")
+
+    monkeypatch.setattr(app_module, "send_one_email", offline)
+    assert client.post("/api/applications/send", json=payload).json()["failed"]
+    monkeypatch.setattr(app_module, "send_one_email", lambda *args: None)
+    assert client.post("/api/applications/send", json=payload).json()["sent"] == [approved_draft]
+
+
+def test_approval_gates_for_real_job(client: TestClient, real_job: str) -> None:
     # Preparation ignores jobs that were not explicitly selected.
     result = client.post("/api/applications/prepare", json={"job_ids": ["real-1"]})
     assert result.json()["count"] == 0
